@@ -64,9 +64,9 @@ def infer_range(
     elif len(range) == 1:
         return (range[0], full_range[1])
     elif len(range) == 2:
-        return (range[0], range[1])
-    else:
         raise ValueError(f"range must be or length 1 or 2 ({range!r}")
+    else:
+        return (range[0], range[1])
 
 
 def range_as_tuple(
