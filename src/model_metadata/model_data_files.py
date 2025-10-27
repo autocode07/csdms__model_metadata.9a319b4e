@@ -21,11 +21,9 @@ class SafeFormatter(string.Formatter):
 
         return val
 
-    def format_field(self, value: str, spec: str) -> str:
-        try:
-            return super().format_field(value, spec)
-        except ValueError:
-            return value
+    def format_field(self, value: str, spec: str) ->str:
+        """TODO: Implement this function"""
+        pass
 
 
 class FileTemplate:

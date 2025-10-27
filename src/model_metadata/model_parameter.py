@@ -198,7 +198,11 @@ class ModelParameter:
         return self._dtype
 
     def __str__(self) -> str:
-        return self.as_yaml()
+        """TODO: Implement this function"""
+        if self.desc:
+            return f"{self.value} ({self.desc})"
+        else:
+            return str(self.value)
 
     def __repr__(self) -> str:
         kwds = ["desc"]
