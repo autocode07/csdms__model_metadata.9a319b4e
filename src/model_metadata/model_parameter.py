@@ -253,23 +253,6 @@ class NumberParameter(ModelParameter):
 
         assert_in_bounds(self._value, self._range)
 
-    def as_dict(self) -> dict[str, Any]:
-        d = super().as_dict()
-
-        value = d["value"]
-        if self.units is not None:
-            value.update({"units": self.units})
-
-        range_ = {}
-        if self.range[0] is not None:
-            range_["min"] = self.range[0]
-        if self.range[1] is not None:
-            range_["max"] = self.range[1]
-        if range_:
-            value["range"] = range_
-
-        return d
-
     @property
     def units(self) -> str | None:
         return self._units
