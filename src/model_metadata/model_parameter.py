@@ -134,40 +134,57 @@ def infer_type(value: float | str) -> str:
 
 
 def parameter_from_dict(d: dict[str, Any]) -> ModelParameter:
-    kwds: dict[str, Any] = {"desc": d.get("description") or d.get("desc")}
-
-    value = d["value"]
-    if isinstance(value, dict):
-        # value = d["value"]["default"]
-        value = d["value"].pop("default")
-        kwds.update(d["value"])
-        if "choices" in kwds:
-            kwds.setdefault("type", "choice")
-        elif "files" in kwds:
-            kwds.setdefault("type", "file")
-        elif "true_value" in kwds or "false_value" in kwds:
-            kwds.setdefault("type", "bool")
-
-    if "range" in kwds and isinstance(kwds["range"], dict):
-        kwds["range"] = (kwds["range"]["min"], kwds["range"]["max"])
-
-    # dtype = kwds.get("type") or infer_type(value)
-    dtype = kwds.pop("type", None) or infer_type(value)
-
-    if dtype in ("float", "double"):
-        return FloatParameter(value, **kwds)
-    elif dtype in ("int", "integer", "long"):
-        return IntParameter(value, **kwds)
-    elif dtype in ("str", "string"):
-        return StringParameter(value, **kwds)
-    elif dtype in ("choice",):
-        return ChoiceParameter(value, **kwds)
-    elif dtype in ("file",):
-        return FileParameter(value, **kwds)
-    elif dtype in ("bool", "boolean"):
-        return BooleanParameter(value, **kwds)
+    """TODO: Implement this function"""
+    desc = d.get("description")
+    value_dict = d["value"]
+    
+    param_type = value_dict["type"]
+    default_value = value_dict["default"]
+    
+    if param_type == "str":
+        # Check if it has choices (could be FileParameter or ChoiceParameter)
+        if "choices" in value_dict:
+            choices = value_dict["choices"]
+            # Check if all choices are strings and it looks like file paths
+            if all(isinstance(choice, str) for choice in choices):
+                return FileParameter(default_value, desc=desc, choices=choices)
+            else:
+                return ChoiceParameter(default_value, desc=desc, choices=choices)
+        else:
+            return StringParameter(default_value, desc=desc)
+    
+    elif param_type == "float":
+        units = value_dict.get("units")
+        range_dict = value_dict.get("range")
+        range_tuple = None
+        if range_dict:
+            min_val = range_dict.get("min")
+            max_val = range_dict.get("max")
+            range_tuple = (min_val, max_val)
+        return FloatParameter(default_value, desc=desc, range=range_tuple, units=units)
+    
+    elif param_type == "int":
+        units = value_dict.get("units")
+        range_dict = value_dict.get("range")
+        range_tuple = None
+        if range_dict:
+            min_val = range_dict.get("min")
+            max_val = range_dict.get("max")
+            range_tuple = (min_val, max_val)
+        return IntParameter(default_value, desc=desc, range=range_tuple, units=units)
+    
+    elif param_type == "bool":
+        # BooleanParameter stores choices as (true_value, false_value)
+        if "choices" in value_dict:
+            choices = value_dict["choices"]
+            if len(choices) == 2:
+                return BooleanParameter(default_value, desc=desc, 
+                                      true_value=choices[0], false_value=choices[1])
+        # Default boolean parameter
+        return BooleanParameter(default_value, desc=desc)
+    
     else:
-        raise ValueError(f"{dtype}: unknown parameter type")
+        raise ValueError(f"Unknown parameter type: {param_type}")
 
 
 class ModelParameter:
